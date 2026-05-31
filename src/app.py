@@ -28,6 +28,7 @@ for _key, _val in [
     ("run", False),
     ("submitted_scenario", None),
     ("sim_run_id", 0),
+    ("play_animation", True),
     ("city_input", ""),
     ("map_lat", None), ("map_lon", None), ("map_last_click", None),
     ("map_view_lat", None), ("map_view_lon", None), ("map_zoom", None),
@@ -712,6 +713,12 @@ if _sb_open:
         slabel("Budget per Drone (€)")
         bud = st.slider("Budget", 100, 1000, 500, 25, key="bud", label_visibility="collapsed")
 
+        st.toggle(
+            "Play full Simulation",
+            key="play_animation",
+            help="Turn off to skip directly to the final recommendation.",
+        )
+
         st.markdown("---")
 
         if st.button("⚡  Run DSS Simulation", key="run_btn", use_container_width=True):
@@ -1021,6 +1028,7 @@ else:
 
         sim_data = {
             "run_id": st.session_state["sim_run_id"],
+            "animate": st.session_state.get("play_animation", True),
             "drones": sim_drones,
             "scenario": scenario,
             "top": {
@@ -1584,15 +1592,7 @@ body {{
 
 <script>
 var DATA = {sim_json};
-var STORAGE_KEY = 'sar-dss-sim-seen-' + DATA.run_id;
-var SHOULD_RESUME = false;
-try {{
-    SHOULD_RESUME = localStorage.getItem(STORAGE_KEY) === '1';
-}} catch(e) {{}}
-
-function markSeen() {{
-    try {{ localStorage.setItem(STORAGE_KEY, '1'); }} catch(e) {{}}
-}}
+var PLAY_ANIMATION = DATA.animate !== false;
 
 function setPhase(n) {{
     ['ps1','ps2','ps3','ps4'].forEach(function(id, i) {{
@@ -1877,7 +1877,6 @@ function confetti() {{
 
 /* Replay */
 function replay() {{
-    markSeen();
     document.getElementById('tbody').innerHTML='<span class="cursor" id="cur"></span>';
     document.getElementById('dgrid').innerHTML='';
     document.getElementById('scbars').innerHTML='';
@@ -1892,11 +1891,10 @@ function replay() {{
     phase1();
 }}
 
-if (SHOULD_RESUME) {{
-    renderCompleted();
-}} else {{
-    markSeen();
+if (PLAY_ANIMATION) {{
     phase1();
+}} else {{
+    renderCompleted();
 }}
 </script>
 </html>""", height=680)
